@@ -4,4 +4,5 @@
 - **雪の動きの数値データ**：作者の [ハロウィン作品](https://github.com/hiro-collab/halloween-projection/blob/main/web/RIGHTS.txt) 由来、同じ MIT 条件。同プロジェクトのドクロモデルやブランド写真は含みません。
 - **Three.js**：MIT。配布ZIP内の `Three-MIT.txt` に表示を収録。
 - **Earcut**：ISC。配布ZIP内の `notices/Earcut-ISC.txt` に表示を収録。
-- **操作ガイドの画像**：本アプリの画面キャプチャです。実投影写真・実投影動画・出所不明の旧雪素材は公開版に含めません。
+- **READMEの作例と操作ガイドの画像**：本アプリの画面キャプチャです。
+- **READMEの実投影写真**：2026年11月29日の撮影動画から切り出した静止画です。撮影動画本体と出所不明の旧雪素材は公開版に含めていません。
