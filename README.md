@@ -2,6 +2,20 @@
 
 雪を舞わせたり、ヒイラギのリースを出したり、光る鐘を揺らしたりできる、クリスマスの投影ツールです。手元の窓で操作し、別の窓に映像だけを映します。WindowsとChromeがあれば、プロジェクターなしでも試せます。
 
+## 投影できるもの
+
+**雪** · 雪の結晶が舞う
+
+![雪の結晶が舞う投影画面と操作盤](cue-snow.png)
+
+**ヒイラギ** · 光が当たるヒイラギのリース
+
+![ヒイラギのリースの投影画面と操作盤](cue-holly.png)
+
+**鐘** · 光る鐘が揺れる
+
+![ガラスの鐘の投影画面と操作盤](cue-bell.png)
+
 ## 1. ダウンロードして開く（Windows・Chrome）
 
 1. [Windows用のZIPをダウンロード](https://github.com/hiro-collab/christmas-live-cue/raw/refs/heads/main/Christmas-Live-Cue.zip)します。
