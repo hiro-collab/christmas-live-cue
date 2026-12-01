@@ -1,0 +1,7 @@
+# 素材と権利
+
+- **本プロジェクトの自作プログラム・説明文・結晶画像**：MIT。制作クレジット：mamo。著作権表示の名義は、ハロウィン版と同じ `hiro-collab` です。
+- **雪の動きの数値データ**：作者の [ハロウィン作品](https://github.com/hiro-collab/halloween-projection/blob/main/web/RIGHTS.txt) 由来、同じ MIT 条件。同プロジェクトのドクロモデルやブランド写真は含みません。
+- **Three.js**：MIT。配布ZIP内の `Three-MIT.txt` に表示を収録。
+- **Earcut**：ISC。配布ZIP内の `notices/Earcut-ISC.txt` に表示を収録。
+- **操作ガイドの画像**：本アプリの画面キャプチャです。実投影写真・実投影動画・出所不明の旧雪素材は公開版に含めません。
