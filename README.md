@@ -1,6 +1,6 @@
 # Christmas Live Cue
 
-雪を舞わせたり、ヒイラギのリースを出したり、光る鐘を揺らしたりできる、クリスマスの投影ツールです。手元の窓で操作し、別の窓に映像だけを映します。WindowsとChromeがあれば、プロジェクターなしでも試せます。
+雪を舞わせたり、ヒイラギのリースを出したり、光る鐘を揺らしたりできる、クリスマスの投影ツールです。手元の窓で操作し、別の窓に映像だけを映します。プロジェクターなしでも、PCの画面だけで試せます。Windows版Chromeで動作確認済みです。他のブラウザでの動作は確認していません。
 
 ## 投影できるもの
 
@@ -16,11 +16,11 @@
 
 ![金色の鐘。右下にガラス素材に切り替えた鐘](gallery/bell.jpg)
 
-## 1. ダウンロードして開く（Windows・Chrome）
+## 1. ダウンロードして開く
 
 1. [Windows用のZIPをダウンロード](https://github.com/hiro-collab/christmas-live-cue/raw/refs/heads/main/Christmas-Live-Cue.zip)します。
 2. ダウンロードした `Christmas-Live-Cue.zip` を右クリックし、**「すべて展開」** を選びます。
-3. 展開先の `Christmas-Live-Cue` フォルダーを開き、**`Christmas-Operator.html`** をGoogle Chromeで開きます。ほかのファイルは同じフォルダーに置いたままで使えます。
+3. 展開先の `Christmas-Live-Cue` フォルダーを開き、**`はじめる.html`** をGoogle Chromeで開きます。ほかのファイルは同じフォルダーに置いたままで使えます。
 
 ## 2. どちらの窓を操作するか
 
@@ -81,4 +81,4 @@
 - [制作ノート](技術解説.md)
 - [雪の結晶の生成方法](雪の結晶.md)
 
-今回の配布ZIPはWindows・Chromeで起動と基本操作を確認しました。新しい結晶の実機プロジェクター投影は未確認です。
+配布ZIPはWindows版Chromeで起動と基本操作を確認しました。新しい結晶の実機プロジェクター投影は未確認です。
