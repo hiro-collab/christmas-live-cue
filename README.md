@@ -16,6 +16,8 @@
 
 ![金色の鐘。右下にガラス素材に切り替えた鐘](gallery/bell.jpg)
 
+**[ブラウザで試す（PC）](https://hiro-collab.github.io/christmas-live-cue/)**：ダウンロードせずに開けます。ネットなしで使いたい場合は、下のZIPをダウンロードしてください。
+
 ## 1. ダウンロードして開く
 
 1. [Windows用のZIPをダウンロード](https://github.com/hiro-collab/christmas-live-cue/raw/refs/heads/main/Christmas-Live-Cue.zip)します。
@@ -81,4 +83,4 @@
 - [制作ノート](技術解説.md)
 - [雪の結晶の生成方法](雪の結晶.md)
 
-配布ZIPはWindows版Chromeで起動と基本操作を確認しました。新しい結晶の実機プロジェクター投影は未確認です。
+ブラウザ版と配布ZIPは、Windows版Chromeで投影窓の起動・演目の切り替え・暗転を確認しました。新しい結晶の実機プロジェクター投影は未確認です。
