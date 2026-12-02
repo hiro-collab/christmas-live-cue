@@ -15,7 +15,7 @@ Select **English** or **日本語** on the opening screen before opening the pro
 
 ## What you can project
 
-**Snow**: Snowflakes or soft points of light.
+**Snow**: Snowflakes of different sizes twinkle using an original 64×64×30 texture array. Passing flakes light up the message.
 
 ![Snowflakes, with a soft-particle variation in the corner](gallery/snow.jpg)
 
@@ -35,7 +35,7 @@ Select **English** or **日本語** on the opening screen before opening the pro
 
 1. In Windows, press **Win+P** and choose **Extend**.
 2. On the app’s opening screen, check **Start with a black screen (for live shows)**, then click **Open projection window**.
-3. Move just the projection window to the projector display. Double-click the output or press **F** in that window for full screen. Keep the controls on your PC display.
+3. Move just the projection window to the projector display. Double-click the output or press **F** in that window for full screen (**Shift+F** in Snow with 3 key rows on). Keep the controls on your PC display.
 
 ## Credits and license
 
