@@ -31,7 +31,6 @@ jobs:
           from zipfile import ZipFile
 
           files = {
-              "はじめる.html": "index.html",
               "LeafLighting.js": "LeafLighting.js",
               "LICENSE": "LICENSE",
               "RIGHTS.md": "RIGHTS.md",
@@ -40,6 +39,9 @@ jobs:
               "notices/Hiro-MIT.txt": "notices/Hiro-MIT.txt",
           }
           with ZipFile("Christmas-Live-Cue.zip") as bundle:
+              entries = set(bundle.namelist())
+              entry = "Start.html" if "Christmas-Live-Cue/Start.html" in entries else "はじめる.html"
+              files[entry] = "index.html"
               for source, destination in files.items():
                   target = Path("_site", destination)
                   target.parent.mkdir(parents=True, exist_ok=True)
