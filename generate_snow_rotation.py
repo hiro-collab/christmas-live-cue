@@ -28,6 +28,9 @@ KEYS = (
 ORDER = tuple(range(10))+tuple(range(8,-1,-1))+tuple(range(10,16))+tuple(range(14,9,-1))
 assert len(ORDER)==REFERENCE_DEPTH
 HUES = ((.93,.98,1),(.97,.99,1),(.92,.97,1))
+# The three motifs keep their own motion and breathing; reserve distinct peak sizes.
+DIAMETER_SCALE = (.70,.58,1.)
+CORE_RADIUS = .24
 
 # Angle knots, degrees in the bottom-up texture plane. Derived from
 # sixfold orientation plus adjacent-frame polar correlations; when a flake
@@ -60,7 +63,7 @@ def trajectory(which, layer):
     t=TAU*layer/DEPTH
     roll=math.radians(angle(which,z))
     glow=(.5+.5*math.cos(t-TAU*(.29+.11*which)))**7
-    return x+.5,y+.5,diameter*.53,roll,glow
+    return x+.5,y+.5,diameter*.53*DIAMETER_SCALE[which],roll,glow
 
 def segment(points, x0, y0, x1, y1, w, v, energy):
     # Local-space geometry; tapered radius from endpoint to endpoint.
@@ -80,7 +83,13 @@ def skeleton(which):
             # Dendritic crystal: one long, tapered backbone with three open
             # pairs of shorter side branches. The lower pairs also fork.
             # No closed frame, plate or diamond at the tip.
-            line(0,0,1,0,.049,.010,1.0)
+            # A hexagonal plate, with a dorsal ridge at each vertex. Start
+            # the broad end of each arm at a vertex, not at the centre.
+            r = CORE_RADIUS
+            line(r,0,r*.5,r*math.sqrt(3)/2,.022,.022,.78)
+            line(.15,0,.075,.15*math.sqrt(3)/2,.012,.012,.49)
+            line(r*.87,0,.56,0,.069,.040,.97)
+            line(.56,0,1,0,.040,.010,1.0)
             for side in (-1,1):
                 for x,run,rise,width in (
                     (.24,.28,.25,.034),(.48,.23,.203,.029),(.70,.163,.141,.022)
@@ -89,7 +98,6 @@ def skeleton(which):
                 line(.366,side*.113,.504,side*.127,.014,.008,.84)
                 line(.397,side*.14,.442,side*.254,.012,.007,.81)
                 line(.576,side*.085,.694,side*.093,.013,.007,.85)
-            line(.16,0,.08,.13856,.023,.020,.88)
         else:
             line(0,0,1,0,.052,.022,.98)
             for side in (-1,1):
@@ -111,6 +119,20 @@ def raster(which, layer):
     x,y,radius=x*SCALE,y*SCALE,radius*SCALE
     c, s = math.cos(roll), math.sin(roll)
     pixels = [0.] * (SIDE*SIDE)
+    if which == 2:
+        # Fill the plate, but leave enough transparency to read its edges
+        # and inset ridges when the flake fills the projection.
+        reach = radius*CORE_RADIUS
+        normals = tuple((math.cos(roll+(i+.5)*TAU/6),
+                         math.sin(roll+(i+.5)*TAU/6)) for i in range(6))
+        apothem = reach*math.sqrt(3)/2
+        for yy in range(max(0,math.floor(y-reach-1)),min(SIDE,math.ceil(y+reach+1))):
+            for xx in range(max(0,math.floor(x-reach-1)),min(SIDE,math.ceil(x+reach+1))):
+                u,v=xx+.5-x,yy+.5-y
+                d=apothem-max(u*nx+v*ny for nx,ny in normals)
+                fill=max(0,min(1,d+.52))
+                face=.29+.12*max(0,1-math.hypot(u,v)/reach)+.10*glint
+                pixels[yy*SIDE+xx]=fill*face
     for x0,y0,x1,y1,w,v,e in SKELETONS[which]:
         ax,ay=x+radius*(x0*c-y0*s), y+radius*(x0*s+y0*c)
         bx,by=x+radius*(x1*c-y1*s), y+radius*(x1*s+y1*c)
