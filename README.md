@@ -1,5 +1,7 @@
 # Christmas Live Cue
 
+[English](README.en.md)
+
 雪を舞わせたり、ヒイラギのリースを出したり、光る鐘を揺らしたりできる、クリスマスの投影ツールです。手元の窓で操作し、別の窓に映像だけを映します。プロジェクターなしでも、PCの画面だけで試せます。Windows版Chromeで動作確認済みです。他のブラウザでの動作は確認していません。
 
 ## 投影できるもの
@@ -16,13 +18,13 @@
 
 ![金色の鐘。右下にガラス素材に切り替えた鐘](gallery/bell.jpg)
 
-**[ブラウザで試す（PC）](https://hiro-collab.github.io/christmas-live-cue/)**：ダウンロードせずに開けます。ネットなしで使いたい場合は、下のZIPをダウンロードしてください。
+**[ブラウザで試す（PC）](https://hiro-collab.github.io/christmas-live-cue/?lang=ja)**：ダウンロードせずに開けます。ネットなしで使いたい場合は、下のZIPをダウンロードしてください。
 
 ## 1. ダウンロードして開く
 
 1. [Windows用のZIPをダウンロード](https://github.com/hiro-collab/christmas-live-cue/raw/refs/heads/main/Christmas-Live-Cue.zip)します。
 2. ダウンロードした `Christmas-Live-Cue.zip` を右クリックし、**「すべて展開」** を選びます。
-3. 展開先の `Christmas-Live-Cue` フォルダーを開き、**`はじめる.html`** をGoogle Chromeで開きます。ほかのファイルは同じフォルダーに置いたままで使えます。
+3. 展開先の `Christmas-Live-Cue` フォルダーを開き、**`Start.html`** をGoogle Chromeで開きます。ほかのファイルは同じフォルダーに置いたままで使えます。
 
 ## 2. どちらの窓を操作するか
 
