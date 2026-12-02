@@ -15,7 +15,7 @@ Switch **English** / **日本語** on the opening screen or at the top of the co
 
 ## What you can project
 
-**Snow**: Snow crystals drift, change size independently, and twinkle using an redrawn 128×128×30 texture array, with each crystal’s centre and size timed against the reference motion. Passing flakes light up the message.
+**Snow**: Snow crystals drift, change size independently, and twinkle using an redrawn 128×128×60 texture array, with centre, size, and variable-speed rotation timed against the reference motion. Passing flakes light up the message.
 
 ![Snowflakes, with a soft-particle variation in the corner](gallery/snow.jpg)
 
