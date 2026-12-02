@@ -77,12 +77,19 @@ def skeleton(which):
             segment(strokes, x0*c-y0*s, x0*s+y0*c, x1*c-y1*s, x1*s+y1*c, w,v,e)
 
         if which == 2:
-            # Hollow, pointed plates at the ends of the radial arms.
-            line(0,0,.53,0,.032,.021,.98)
+            # Dendritic crystal: one long, tapered backbone with three open
+            # pairs of shorter side branches. The lower pairs also fork.
+            # No closed frame, plate or diamond at the tip.
+            line(0,0,1,0,.049,.010,1.0)
             for side in (-1,1):
-                line(.48,0,.68,side*.16,.029,.026,.96)
-                line(.68,side*.16,1,0,.026,.021,.96)
-                line(.33,0,.45,side*.15,.029,.013,.86)
+                for x,run,rise,width in (
+                    (.24,.28,.25,.034),(.48,.23,.203,.029),(.70,.163,.141,.022)
+                ):
+                    line(x,0,x+run,side*rise,width,.010,.94)
+                line(.366,side*.113,.504,side*.127,.014,.008,.84)
+                line(.397,side*.14,.442,side*.254,.012,.007,.81)
+                line(.576,side*.085,.694,side*.093,.013,.007,.85)
+            line(.16,0,.08,.13856,.023,.020,.88)
         else:
             line(0,0,1,0,.052,.022,.98)
             for side in (-1,1):

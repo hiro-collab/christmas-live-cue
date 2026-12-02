@@ -17,11 +17,11 @@ Use the top keyboard diagram for live cues. The keys can also be clicked. Use th
 
 ## What you can project
 
-**Snow**: Snow crystals drift, change size independently, and twinkle using a redrawn 128×128×60 texture array, with centre, size, and variable-speed rotation timed against the reference motion. Passing flakes light up the message. Press **V** to show or hide it.
+**Snow**: Snow crystals drift, change size independently, and twinkle using a redrawn 128×128×60 texture array, with centre, size, and variable-speed rotation timed against the reference motion. Passing flakes light up the message. The maximum size is four times the previous limit; the default and minimum are unchanged. Press **V** to show or hide it.
 
 ![Snowflakes, with a soft-particle variation in the corner](gallery/snow.jpg)
 
-**Holly**: Grow a wreath of leaves and red berries. **O** shakes the branches, **N** extends the ribbon, **/** retracts it, and **V** toggles the message.
+**Holly**: Grow a wreath of leaves and red berries. Use the wreath zoom on the control panel to change its projected size without altering growth. The message size can extend beyond the screen edges. **O** shakes the branches, **N** extends the ribbon, **/** retracts it, and **V** toggles the message.
 
 ![Holly wreath, with a partly open variation in the corner](gallery/holly.jpg)
 
