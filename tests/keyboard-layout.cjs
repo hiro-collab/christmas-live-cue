@@ -47,7 +47,7 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  await op.key('1');await wait(async()=> (await proj.evalx(baseState('snow'))).motionMix===0,'snow operator number bank');
  const sizeSlider='[data-control="q:size"] input';
  const dimensions=await op.evalx('(()=>{const n=document.querySelector('+JSON.stringify(sizeSlider)+');return [+n.min,+n.max,+n.value]})()');
- assert.deepEqual(dimensions,[.03,1.2,.17]);
+ assert.deepEqual(dimensions,[.03,1.2,.045]);
  const snowEngine='frames.get("snow").contentWindow.christmasVJ.getSnow()';
  const preset=op.evalx('document.querySelector("[data-bank-value=size-7]").textContent');
  assert.match(await preset,/1\.2/);
@@ -65,10 +65,25 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  const visual=await proj.evalx('(()=>{const n='+snowEngine+';n.reset();n.set({size:.3});for(let i=0;i<38;i++)n.step({delta:.09});n.render();const a=n.getState();n.set({size:1.2});n.render();const b=n.getState();const same=a.particles.every((q,i)=>q.screen.x===b.particles[i].screen.x&&q.screen.y===b.particles[i].screen.y);return {same,ratio:b.particles[0].screen.size/a.particles[0].screen.size,a:a.particles.length,b:b.particles.length,dimensions:b.textureVolume.dimensions,path:b.textureVolume.path};})()');
  assert.deepEqual(visual,{same:true,ratio:4,a:visual.a,b:visual.a,dimensions:[128,128,60],path:'texture2darray'});
  assert.ok(visual.a>0);
+ const normalRatio=await proj.evalx('(()=>{const n='+snowEngine+';n.set({size:.17});const before=n.getState().particles[0].screen.size;n.set({size:.045});const after=n.getState().particles[0].screen.size;n.set({size:1.2});return after/before;})()');
+ assert.ok(normalRatio>.26&&normalRatio<.32,'Default displayed size relative to previous: '+normalRatio);
  await proj.shot('snow-max-output');
  await op.shot('snow');
  await select('holly');
- assert.ok(await hasKeys(['1','8','Q','I','A','K','O','N','/','V','B','C','Z']));assert.equal(await label('O'),'Shake branches');assert.equal(await rackHints(),0);
+ assert.ok(await hasKeys(['1','8','Q','I','A','K','O','N','/','V','B','C','Z']));assert.equal(await label('O'),'Shake left');assert.equal(await rackHints(),0);
+ const hollyLight='findHollySource(frames.get("holly").contentWindow).lightingReport()';
+ await wait(async()=>{const x=await proj.evalx(hollyLight);return x?.mode==='room'&&x.color==='#ffe8c7'&&x.enabled;},'night room light initial state');
+ await op.key3('i');
+ await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#79b5ff';},'cool color keeps room mode');
+ await press(op,'Q','KeyQ',81,8);
+ await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#9b78f3'&&x.secondaryColor==='#b9c4ec';},'violet light from several directions');
+ await op.click('[data-control=roomPink]');
+ await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#ff87c8'&&x.secondaryColor==='#c8c1e3';},'pink light from several directions');
+ await op.click('[data-control=sideLeft]');
+ await wait(async()=>(await proj.evalx(hollyLight)).mode==='directional','intentional directional side light');
+ await op.key3('t');
+ await op.click('[data-control=roomLight]');
+ await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#ffe8c7';},'restore room lighting');
  await probe('holly',['branchKick']);
  await op.key3('o');await wait(async()=> (await proj.evalx('window.hits.branchKick'))===1,'branch key');
  await clickKey('O');await wait(async()=> (await proj.evalx('window.hits.branchKick'))===2,'branch click');
@@ -110,6 +125,48 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  assert.equal(await op.evalx('document.querySelector("#hollyZoom").value'),'215');
  await proj.shot('holly-large-output');
  await op.shot('holly');
+ // Exercise the two operator cues while probing actual drawn branch geometry.
+ await op.click('[data-action=play]');await wait(()=>op.evalx('document.body.dataset.state==="paused"'),'holly paused for geometry check');
+ const host='findHollySource(frames.get("holly").contentWindow)';
+ await proj.evalx('(()=>{const h='+host+';h.control({growth:1,ribbon:.6,automatic:false});h.step(3.2);h.paint();return true;})()');
+ await op.key3('o');
+ const sample=(sign)=>proj.evalx('('+swayProbe.toString()+')('+sign+')');
+ function swayProbe(sign){
+  const h=findHollySource(frames.get('holly').contentWindow),base=h.swayGeometry(),center=base.centerX;
+  const events=base.events.map(v=>v.side);
+  let maxNear=0,maxFar=0,peakPositive=0,peakNegative=0,maxLengthChange=0,maxJoin=0,maxRoot=0,nearBerry=0,farBerry=0;
+  for(let k=0;k<19;k++){
+   h.step(.06);h.paint();const next=h.swayGeometry(),scale=next.scale;
+   for(let i=0;i<base.berries.length;i++){
+    const a=base.berries[i],b=next.berries[i];if(!b)continue;
+    const shift=Math.hypot(a.anchor[0]-b.anchor[0],a.anchor[1]-b.anchor[1])/scale;
+    const side=sign*(a.anchor[0]-center)/scale;
+    if(side>.3)nearBerry=Math.max(nearBerry,shift);
+    if(side<-.4)farBerry=Math.max(farBerry,shift);
+   }
+   for(let i=0;i<next.branches.length;i++){
+    const a=base.branches[i],b=next.branches[i],dx=(b.tip[0]-a.tip[0])/scale,dy=(b.tip[1]-a.tip[1])/scale;
+    if(i===0){maxRoot=Math.max(maxRoot,Math.hypot(b.root[0]-a.root[0],b.root[1]-a.root[1])/scale);continue;}
+    if(a.g<.96)continue;
+    maxJoin=Math.max(maxJoin,b.joinError/scale);
+    maxLengthChange=Math.max(maxLengthChange,Math.abs(b.length/a.length-1));
+    if(sign*(a.root[0]-center)>.25*scale){maxNear=Math.max(maxNear,Math.hypot(dx,dy));peakPositive=Math.max(peakPositive,dx);peakNegative=Math.min(peakNegative,dx);}
+    if(sign*(a.root[0]-center)<-.4*scale)maxFar=Math.max(maxFar,Math.hypot(dx,dy));
+   }
+  }
+  h.step(3.2);h.paint();
+  return {events,maxNear,maxFar,peakPositive,peakNegative,maxLengthChange,maxJoin,maxRoot,nearBerry,farBerry,remaining:h.swayGeometry().events.length};
+ }
+ for(const sign of [-1,1]){
+  if(sign===1)await press(op,'O','KeyO',79,8);
+  const geo=await sample(sign);
+  console.log('Holly branch geometry',sign,JSON.stringify(geo));
+  assert.deepEqual(geo.events,[sign]);assert.equal(geo.remaining,0);
+  assert.ok(geo.maxNear>.065&&geo.maxFar<geo.maxNear*.25,JSON.stringify(geo));
+  assert.ok(geo.peakPositive>.02&&geo.peakNegative<-.02,JSON.stringify(geo));
+  assert.ok(geo.maxRoot<.000001&&geo.maxJoin<.00001&&geo.maxLengthChange<.00001,JSON.stringify(geo));
+  assert.ok(geo.nearBerry>.004&&geo.farBerry<.002,JSON.stringify(geo));
+ }
  await select('bell');
  assert.ok(await hasKeys(['1','2','3','4','5','6','7','T','W','K','G','L','N','A','D','←','→']));
  assert.equal(await rackHints(),0);
