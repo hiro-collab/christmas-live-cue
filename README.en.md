@@ -15,6 +15,8 @@ Switch **English** / **日本語** on the opening screen or at the top of the co
 
 Press a key or click it on the keyboard diagram. Current settings are shown above the diagram. Text size and wreath zoom are available without opening **Details** (**P**).
 
+Press **F2** in either window, or click **F2** on the keyboard diagram, to cycle the projection: normal → left/right → up/down → both axes. Text and effects flip together; the controls stay upright.
+
 ![Keyboard-first control panel with Details closed](gallery/operator.jpg)
 
 ## What you can project
@@ -44,6 +46,10 @@ Press a key or click it on the keyboard diagram. Current settings are shown abov
 ## For creators
 
 [Shared projection web-app baseline](PROJECTION-BASELINE.md) documents what future apps should inherit from Halloween and Christmas.
+
+## Support
+
+You are welcome to make your own modifications. I don’t accept individual feature or modification requests or provide help with operating the app.
 
 ## Credits and license
 
