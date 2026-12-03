@@ -101,17 +101,23 @@ def serve(preview, wav_path, port, dry_run):
                 return self.reply(400)
             received = time.time_ns() / 1e6
             with lock:
+                play_call_ms = None
                 try:
                     if not dry_run:
+                        play_started = time.perf_counter_ns()
                         winsound.PlaySound(str(wav_path), winsound.SND_FILENAME |
                                            winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+                        play_call_ms = (time.perf_counter_ns() - play_started) / 1e6
                 except RuntimeError:
                     return self.reply(503)
                 requested = time.time_ns() / 1e6
                 print(json.dumps({"sequence": cue["sequence"], "side": cue["side"],
                     "impulseNs": cue["impulseNs"], "receivedAtMs": received,
+                    "detectedAtMs": cue["detectedAtMs"],
                     "eventToReceiveMs": round(received-cue["detectedAtMs"], 2),
                     "playRequestedAtMs": None if dry_run else requested,
+                    "eventToPlayRequestMs": None if dry_run else round(requested-cue["detectedAtMs"], 3),
+                    "playCallDurationMs": None if dry_run else round(play_call_ms, 3),
                     "mode": "log-only" if dry_run else "play-requested"}), flush=True)
             return self.reply(204)
 

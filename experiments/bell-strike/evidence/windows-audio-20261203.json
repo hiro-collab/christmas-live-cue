@@ -1,0 +1,99 @@
+{
+  "recordedAtUtc": "2026-12-03T08:00:24.048551+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.10",
+  "playwright": "1.65.3",
+  "chrome": "158.0.8127.107",
+  "headed": true,
+  "withAudio": true,
+  "summary": {
+    "eventCount": 3,
+    "mode": "play-requested",
+    "callbackSampleCount": 2,
+    "detectionToCallbackMs": {
+      "min": 0.6,
+      "median": 0.65,
+      "max": 0.7
+    },
+    "detectionToSeparateProcessMs": {
+      "min": 1.06,
+      "median": 1.18,
+      "max": 1.32
+    },
+    "detectionToPlayRequestMs": {
+      "min": 1.24,
+      "median": 1.62,
+      "max": 4.05
+    },
+    "playCallDurationMs": {
+      "min": 0.17,
+      "median": 0.29,
+      "max": 2.86
+    }
+  },
+  "receiverEvents": [
+    {
+      "sequence": 1,
+      "side": "right",
+      "impulseNs": 1.573354260154107,
+      "receivedAtMs": 1796284821463.5806,
+      "detectedAtMs": 1796284821462.4,
+      "eventToReceiveMs": 1.18,
+      "playRequestedAtMs": 1796284821466.452,
+      "eventToPlayRequestMs": 4.052,
+      "playCallDurationMs": 2.863,
+      "mode": "play-requested"
+    },
+    {
+      "sequence": 2,
+      "side": "left",
+      "impulseNs": 0.5217496964819558,
+      "receivedAtMs": 1796284822587.6184,
+      "detectedAtMs": 1796284822586.2998,
+      "eventToReceiveMs": 1.32,
+      "playRequestedAtMs": 1796284822587.918,
+      "eventToPlayRequestMs": 1.618,
+      "playCallDurationMs": 0.291,
+      "mode": "play-requested"
+    },
+    {
+      "sequence": 3,
+      "side": "right",
+      "impulseNs": 0.5217496964819558,
+      "receivedAtMs": 1796284823163.0603,
+      "detectedAtMs": 1796284823162,
+      "eventToReceiveMs": 1.06,
+      "playRequestedAtMs": 1796284823163.2378,
+      "eventToPlayRequestMs": 1.238,
+      "playCallDurationMs": 0.174,
+      "mode": "play-requested"
+    }
+  ],
+  "callbacks": [
+    {
+      "type": "bell:strike",
+      "version": 1,
+      "sequence": 1,
+      "simulationTimeSec": 0.19631680360123122,
+      "detectedAtMs": 1796284821462.4,
+      "impulseNs": 1.573354260154107,
+      "side": "right",
+      "immutable": true,
+      "deliveryMs": 0.60009765625
+    },
+    {
+      "type": "bell:strike",
+      "version": 1,
+      "sequence": 2,
+      "simulationTimeSec": 0.22505250290808315,
+      "detectedAtMs": 1796284822586.2998,
+      "impulseNs": 0.5217496964819558,
+      "side": "left",
+      "immutable": true,
+      "deliveryMs": 0.7001953125
+    }
+  ],
+  "audibilityVerified": false,
+  "projectionSyncVerified": false,
+  "measurementScope": "Detection to callback/receiver and successful asynchronous PlaySound return; no acoustic onset or projection timing measured. Cross-process intervals use wall clocks."
+}

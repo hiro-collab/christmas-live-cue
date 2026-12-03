@@ -44,9 +44,17 @@ const dispose = appWindow.ChristmasLiveCue.onBellStrike(cue => {
 
 ## 遅延を確かめる
 
-- ターミナルの `eventToReceiveMs` は、**衝突検出から別プロセスが受信するまで**の参考値です。Windowsに再生を指示した時刻は `playRequestedAtMs`。両方とも、スピーカーから音が出た時刻とは別です。
+- ターミナルの `eventToReceiveMs` は、**衝突検出から別プロセスが受信するまで**の参考値です。`playRequestedAtMs` は非同期の Windows API 呼び出しが成功して戻った直後の時刻、`eventToPlayRequestMs` は衝突検出からそこまでの差です。これらのプロセス間の差は壁時計を比較する参考値で、時計の補正や精度の影響を受けます。`playCallDurationMs` は `perf_counter_ns()` で測る API 呼び出し自体の所要時間です。いずれもスピーカーの発音時刻ではなく、音の完了を待つ値でもありません。無音モードの音声関連項目は `null` です。
 - 映像とのズレを見るには、観客の位置から投影とスピーカー音を**同じカメラ・マイク**で収録します。複数回鳴らし、映像上の接触フレームと音の立ち上がりの差を見ます。補正の前に、中央値とばらつきを分けて確認します。プロジェクターや音声出力機器によって結果が変わるため、現時点で同期は保証しません。
 - 開発用テスト：`python -m pip install playwright` と `python -m playwright install chromium` のあと、`python tests/bell-strike.py`。通常は無音で、矢印操作 → 実際の衝突 → 別プロセスの受信を検証します。Windowsで音も出すテストは `--with-audio`。
+
+Windows の Chrome と可視ポップアップを使い、各イベントと測定結果を保存する例です。テスト専用の一時プロファイルを使用します。`--chrome` を指定した場合、Playwright 用 Chromium の追加ダウンロードは不要です。
+
+```powershell
+python tests/bell-strike.py --with-audio --headed --chrome "C:\Program Files\Google\Chrome\Application\chrome.exe" --report output/playwright/bell-windows.json
+```
+
+Windows での実行結果と未確認事項は [WINDOWS-VALIDATION.md](WINDOWS-VALIDATION.md) を参照してください。
 
 ### 参照
 
