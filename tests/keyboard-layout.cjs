@@ -22,11 +22,21 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  const op=await connect((await wait(async()=> (await targets()).find(t=>t.url===file),'operator target')).webSocketDebuggerUrl);
  await op.cmd('Page.enable');
  await wait(()=>op.evalx('!!document.querySelector("#launch")'),'setup');
+ const version=await op.evalx(`document.querySelector('meta[name="christmas-live-cue-version"]')?.content`);
+ assert.match(version,/^\d+\.\d+\.\d+$/,'valid release version');
+ const checkVersion=async label=>{
+   assert.equal(await op.evalx('(()=>{const badge=document.querySelector(".releaseVersion");return badge?.getClientRects().length?badge.textContent:null})()'),label+' '+version);
+ };
  const switchLang=async lang=>{await op.click('.languageSwitch button[lang='+lang+']');await wait(()=>op.evalx('document.documentElement.lang==='+JSON.stringify(lang)),'language '+lang);};
+ await switchLang('ja');
+ await checkVersion('バージョン');
  await switchLang('en'); assert.equal(await op.evalx('location.href'),file);
+ await checkVersion('Version');
  await op.click('#launch');
  const proj=await connect((await wait(async()=> (await targets()).find(t=>t.type==='page'&&t.url.endsWith('#christmas-output')),'projection target')).webSocketDebuggerUrl);
  await wait(()=>op.evalx('document.body.dataset.state==="ready"'),'operator ready');
+ await checkVersion('Version');
+ assert.equal(await proj.evalx('!!document.querySelector(".releaseVersion")'),false,'version must not appear in projected output');
  const clickKey=k=>op.click('#playKeys [data-map-key="'+k+'"]');
  const hasKeys=keys=>op.evalx('[...'+JSON.stringify(keys)+'].every(k=>document.querySelector("#playKeys button[data-map-key="+CSS.escape(k)+"]")?.getClientRects().length)');
  const select=async scene=>{

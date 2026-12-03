@@ -37,6 +37,8 @@ Before starting or while the output is black, press **0** on the number row in e
 
 [Download the ZIP](https://github.com/hiro-collab/christmas-live-cue/raw/refs/heads/main/Christmas-Live-Cue.zip), extract it, and open **`Start.html`** in Chrome. Keep the other files in the same folder. No internet connection is needed once the ZIP is extracted.
 
+Check the version on the opening screen, at the top of the control panel, or in `VERSION.txt` in the extracted folder.
+
 ## Use a projector
 
 1. In Windows, press **Win+P** and choose **Extend**.

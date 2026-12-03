@@ -13,3 +13,12 @@ python tests/orientation-fuzz.py Christmas-Live-Cue.zip
 ```
 
 失敗したシードだけを試す場合は、たとえば `--seeds 831 --screens test-evidence` を追加します。既存の演目操作のテストは `node tests/keyboard-layout.cjs <組み立て済みアプリの file:// または https:// URL>` で走らせます。
+
+## Versioning the distribution
+
+The first explicitly numbered ZIP is `1.0.0`. For a new release, bump the
+`christmas-live-cue-version` meta value in the packaged `Start.html` and
+regenerate the adjacent `VERSION.txt` from it (just the number and a newline).
+The launch and operator badges use that meta value; no badge is drawn in the
+projection. The Pages staging check rejects a ZIP whose two identifiers differ.
+Use the same version for a Git tag if publishing a release on GitHub.
