@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鐘の衝突音 | 別プロセスの試作</title>
+<style>
+body { color: #eee; background: #18231f; font: 17px/1.65 system-ui, sans-serif; max-width: 42em; margin: 2em auto; padding: 0 1em }
+button { font: inherit; padding: .45em .75em; cursor: pointer }
+output { display: block; margin-top: 1em; font: inherit }
+</style>
+<h1>鐘の衝突音のテスト</h1>
+<p>このページを開いたまま、クリスマス版で「鐘」を投影し、矢印キーで揺らしてください。キー入力ではなく、鐘の舌が内壁に当たった時だけ受信します。<code>--dry-run</code> では鳴らず、受信だけを確認できます。</p>
+<button id="launch">クリスマス版を開く</button>
+<output id="status">未接続</output>
+<script>
+(() => {
+  const token = '__TOKEN__';
+  const status = document.querySelector('#status');
+  let app, timer, api, unsubscribe, generation = 0, received = 0;
+  const stop = () => {
+    clearInterval(timer);
+    unsubscribe?.();
+    api = unsubscribe = undefined;
+    generation++;
+  };
+  document.querySelector('#launch').onclick = () => {
+    if (app && !app.closed) { app.focus(); return; }
+    stop();
+    app = open('./Start.html', '_blank');
+    if (!app) { status.value = 'ポップアップを許可してから、もう一度開いてください。'; return; }
+    status.value = '接続中…';
+    const attach = () => {
+      if (app.closed) { stop(); status.value = 'アプリのウィンドウを閉じました'; return; }
+      let next;
+      try { next = app.ChristmasLiveCue; } catch { return; }
+      if (!next || next === api) return;
+      unsubscribe?.();
+      api = next;
+      const session = ++generation;
+      received = 0;
+      status.value = '接続済み。鐘の衝突待ち。';
+      unsubscribe = api.onBellStrike(cue => {
+        fetch('./strike', { method: 'POST', headers: {
+          'Content-Type': 'application/json', 'X-Cue-Token': token
+        }, body: JSON.stringify(cue) })
+          .then(response => {
+            if (!response.ok) throw Error(String(response.status));
+            if (session === generation) status.value = '受信 ' + (++received) + ' 件';
+          })
+          .catch(() => {
+            if (session === generation) status.value = '音声プロセスに送れませんでした。';
+          });
+      });
+    };
+    attach();
+    timer = setInterval(attach, 250); // Watch only the window connection, never poll for strikes.
+  };
+  addEventListener('pagehide', stop);
+})();
+</script>
+</html>
