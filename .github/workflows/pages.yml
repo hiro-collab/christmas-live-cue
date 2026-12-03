@@ -1,54 +1,82 @@
-name: Publish Christmas Live Cue
+name: Verify and publish Christmas Live Cue
 on:
   push:
+    branches: [main, 'ci/**']
+    paths:
+      - Christmas-Live-Cue.zip
+      - .github/workflows/pages.yml
+      - tests/**
+      - tools/stage-pages.py
+  pull_request:
     branches: [main]
     paths:
       - Christmas-Live-Cue.zip
       - .github/workflows/pages.yml
+      - tests/**
+      - tools/stage-pages.py
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: christmas-live-cue-pages
+  group: christmas-live-cue-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Stage the same app as the downloadable ZIP
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare isolated browser tests
         run: |
-          python3 - <<'PY'
+          python3 -m venv "$RUNNER_TEMP/cue-ci"
+          "$RUNNER_TEMP/cue-ci/bin/python" -m pip install playwright==1.62.0
+          "$RUNNER_TEMP/cue-ci/bin/python" -m playwright install --with-deps chromium
+      - name: Stage the exact app from the downloadable ZIP
+        run: python3 tools/stage-pages.py Christmas-Live-Cue.zip _site
+      - name: Test keyboard, cues, blackout and reopening
+        env:
+          CUE_NO_SANDBOX: '1'
+        run: |
+          export CHROME_PATH=$("$RUNNER_TEMP/cue-ci/bin/python" - <<'PY'
           from pathlib import Path
-          from zipfile import ZipFile
-
-          files = {
-              "LeafLighting.js": "LeafLighting.js",
-              "LICENSE": "LICENSE",
-              "RIGHTS.md": "RIGHTS.md",
-              "Three-MIT.txt": "Three-MIT.txt",
-              "notices/Earcut-ISC.txt": "notices/Earcut-ISC.txt",
-              "notices/Hiro-MIT.txt": "notices/Hiro-MIT.txt",
-          }
-          with ZipFile("Christmas-Live-Cue.zip") as bundle:
-              entries = set(bundle.namelist())
-              entry = "Start.html" if "Christmas-Live-Cue/Start.html" in entries else "はじめる.html"
-              files[entry] = "index.html"
-              for source, destination in files.items():
-                  target = Path("_site", destination)
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  target.write_bytes(bundle.read(f"Christmas-Live-Cue/{source}"))
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              print(Path(p.chromium.executable_path))
           PY
+          )
+          node tests/keyboard-layout.cjs "file://$PWD/_site/index.html"
+      - name: Fuzz the orientation lock and window controls
+        run: |
+          "$RUNNER_TEMP/cue-ci/bin/python" tests/orientation-fuzz.py _site/index.html --screens test-evidence
+      - name: Retain browser screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orientation-test-evidence
+          path: test-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: _site
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: publish
         uses: actions/deploy-pages@v5
