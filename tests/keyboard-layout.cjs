@@ -196,5 +196,22 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  await op.key('Escape');await wait(()=>proj.evalx('document.querySelector("#black").hidden===false'),'blackout');
  await setDetails(false);
  await proj.cmd('Page.close');await wait(()=>op.evalx('!!document.querySelector("#reloadOperator")'),'closed output is reported');
+ for(let i=0;i<3;i++){
+  const oldTargets=new Set((await targets()).map(t=>t.id));
+  await op.click('#reloadOperator');
+  const target=await wait(async()=> (await targets()).find(t=>!oldTargets.has(t.id)&&t.type==='page'&&t.url.endsWith('#christmas-output')),'new projection target');
+  const reopened=await connect(target.webSocketDebuggerUrl);
+  await wait(()=>op.evalx('document.body.dataset.state==="ready"'),'reopened projection ready');
+  assert.equal(await reopened.evalx('!!selected && !!bridge(selected)?.ready'),true,'Do not show ready before an effect can play');
+  assert.equal(await op.evalx('document.querySelector("[data-action=play]").disabled'),false);
+  assert.equal(await reopened.evalx('document.querySelector("#black").hidden'),false,'Reopening must not start projecting');
+  await op.click('[data-action=play]');
+  await wait(()=>op.evalx('document.body.dataset.state==="live"'),'click starts reopened projection');
+  assert.equal(await reopened.evalx('document.querySelector("#black").hidden'),true);
+  await op.key('Escape');
+  await wait(()=>reopened.evalx('document.querySelector("#black").hidden===false'),'Esc after reopening');
+  await reopened.cmd('Page.close');
+  await wait(()=>op.evalx('!!document.querySelector("#reloadOperator")'),'closed reopened output is reported');
+ }
  console.log('PASS: bilingual upper cue labels, all scenes, projection/console keys, mouse-only adjustments and blackout',JSON.stringify(geometry));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{chrome.kill();setTimeout(()=>process.exit(process.exitCode||0),200)});
