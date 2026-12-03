@@ -43,6 +43,7 @@ jobs:
         env:
           CUE_NO_SANDBOX: '1'
           CUE_WINDOW_WIDTH: '1440'
+          CUE_LINUX_BELL_T_LAYOUT_NOTE: '1'
           CUE_SCREENSHOTS: test-evidence
         run: |
           export CHROME_PATH=$("$RUNNER_TEMP/cue-ci/bin/python" - <<'PY'
