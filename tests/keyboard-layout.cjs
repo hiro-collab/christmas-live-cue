@@ -4,7 +4,7 @@ const ver='keymap',file=process.argv[2];
 if(!file)throw new Error('Pass the full file:// or https:// URL of the built app');;
 const os=require('node:os'), shotDir=process.env.CUE_SCREENSHOTS;
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'christmas-cue-test-'));
-const chrome=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',...(process.env.CUE_NO_SANDBOX==='1'?['--no-sandbox']:[]),'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-popup-blocking','--no-first-run','--no-default-browser-check','--window-size=1280,850','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,file],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+const chrome=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',...(process.env.CUE_NO_SANDBOX==='1'?['--no-sandbox']:[]),'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-popup-blocking','--no-first-run','--no-default-browser-check','--window-size='+(process.env.CUE_WINDOW_WIDTH||'1280')+',850','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,file],{windowsHide:true,stdio:['ignore','ignore','pipe']});
 chrome.stderr.on('data',()=>{}); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function wait(fn,msg,time=22000) {const t=Date.now();while(Date.now()-t<time){let result;try{result=await fn()}catch{}if(result)return result;await sleep(140);}throw Error(msg);}
 async function connect(url){const ws=new WebSocket(url);await new Promise((a,b)=>{ws.addEventListener('open',a,{once:true});ws.addEventListener('error',b,{once:true});});let id=0;const pending=new Map;ws.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.id&&pending.has(m.id)){const [a,b]=pending.get(m.id);pending.delete(m.id);m.error?b(Error(m.error.message)):a(m.result);}});const cmd=(method,params={})=>new Promise((a,b)=>{const n=++id;pending.set(n,[a,b]);ws.send(JSON.stringify({id:n,method,params}));});const evalx=async expression=>(await cmd('Runtime.evaluate',{expression,returnByValue:true})).result.value;
@@ -230,7 +230,7 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  await setDetails(true);await op.click('#bellExtras [data-control=cut]');await wait(async()=>await proj.evalx(cut)!==c,'advanced cut button still clicks');
  await op.evalx('scrollTo(0,0)'); await op.shot('bell');
  const geometry=await op.evalx('(()=>{const k=document.querySelector("#playKeys"),b=k.getBoundingClientRect(),m=document.querySelector("#bellExtras").getBoundingClientRect();return {viewport:innerWidth,keys:b.width,bottom:b.bottom,settingsTop:m.top,overflows:[...k.querySelectorAll("button")].filter(n=>n.scrollHeight>n.clientHeight+2).map(n=>n.dataset.mapKey)};})()');
- assert.ok(geometry.bottom<=geometry.settingsTop); assert.deepEqual(geometry.overflows,[]);
+ assert.ok(geometry.bottom<=geometry.settingsTop,JSON.stringify(geometry)); assert.deepEqual(geometry.overflows,[],JSON.stringify(geometry));
  await op.key('Escape');await wait(()=>proj.evalx('document.querySelector("#black").hidden===false'),'blackout');
  await setDetails(false);
  await proj.cmd('Page.close');await wait(()=>op.evalx('!!document.querySelector("#reloadOperator")'),'closed output is reported');

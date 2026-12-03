@@ -37,10 +37,13 @@ jobs:
           "$RUNNER_TEMP/cue-ci/bin/python" -m pip install playwright==1.62.0
           "$RUNNER_TEMP/cue-ci/bin/python" -m playwright install --with-deps chromium
       - name: Stage the exact app from the downloadable ZIP
+        id: stage
         run: python3 tools/stage-pages.py Christmas-Live-Cue.zip _site
       - name: Test keyboard, cues, blackout and reopening
         env:
           CUE_NO_SANDBOX: '1'
+          CUE_WINDOW_WIDTH: '1440'
+          CUE_SCREENSHOTS: test-evidence
         run: |
           export CHROME_PATH=$("$RUNNER_TEMP/cue-ci/bin/python" - <<'PY'
           from pathlib import Path
@@ -51,6 +54,7 @@ jobs:
           )
           node tests/keyboard-layout.cjs "file://$PWD/_site/index.html"
       - name: Fuzz the orientation lock and window controls
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
         run: |
           "$RUNNER_TEMP/cue-ci/bin/python" tests/orientation-fuzz.py _site/index.html --screens test-evidence
       - name: Retain browser screenshots on failure
