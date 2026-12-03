@@ -15,7 +15,7 @@ Switch **English** / **日本語** on the opening screen or at the top of the co
 
 Press a key or click it on the keyboard diagram. Current settings are shown above the diagram. Text size and wreath zoom are available without opening **Details** (**P**).
 
-Press **F2** in either window, or click **F2** on the keyboard diagram, to cycle the projection: normal → left/right → up/down → both axes. Text and effects flip together; the controls stay upright.
+Before starting or while the output is black, press **0** on the number row in either window, or click **0** on the keyboard diagram, to cycle the projection: normal → left/right → up/down → both axes. The orientation is locked while an image is visible, even when paused. Text and effects flip together; the controls stay upright.
 
 ![Keyboard-first control panel with Details closed](gallery/operator.jpg)
 
