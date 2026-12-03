@@ -2,7 +2,7 @@
 
 [日本語の説明](README.md) · **[Open on a PC (English / 日本語)](https://hiro-collab.github.io/christmas-live-cue/)**
 
-Put snowflakes, a growing holly wreath, or a swinging bell on a wall and control the scene live from your PC. You can also try it without a projector. Tested in Google Chrome on Windows; other browsers have not been tested.
+Put snowflakes, a growing holly wreath, or a swinging bell on a wall and control the scene live from your PC. You can also try it without a projector. Use Google Chrome on your PC. The current build was tested in Chromium; it has not been rechecked on a physical projector.
 
 
 ## Start in your browser
@@ -13,19 +13,21 @@ Put snowflakes, a growing holly wreath, or a swinging bell on a wall and control
 
 Switch **English** / **日本語** on the opening screen or at the top of the control panel. Both use the same URL. If you switch while projecting, you will be asked before the projection stops. Setup, scene selection, playback, and blackout are available in English; some advanced controls and the technical guide remain in Japanese.
 
-Use the top keyboard diagram for live cues. The keys can also be clicked. Use the lower settings for preparation and fine adjustments.
+Press a key or click it on the keyboard diagram. Current settings are shown above the diagram. Text size and wreath zoom are available without opening **Details** (**P**).
+
+![Keyboard-first control panel with Details closed](gallery/operator.jpg)
 
 ## What you can project
 
-**Snow**: Snow crystals drift, change size independently, and twinkle using a redrawn 128×128×60 texture array, with centre, size, and variable-speed rotation timed against the reference motion. Passing flakes light up the message. Snow now starts at about one-third of its previous displayed size; the minimum and maximum are unchanged. Press **V** to show or hide it.
+**Snow**: White crystals drift, turn, and twinkle. Choose the color of the halo with **Q–I**. Adjust flake size with **[ / ]** (hold to keep adjusting; default 0.5). **A** hides the message by setting its size to zero; **K** makes it larger than the projection width.
 
-![Snowflakes, with a soft-particle variation in the corner](gallery/snow.jpg)
+![Snowflakes, with a tinted halo in the corner](gallery/snow.jpg)
 
-**Holly**: Grow a wreath of leaves and red berries. Use the wreath zoom on the control panel to change its projected size without altering growth. The message size can extend beyond the screen edges. **O** shakes the left branches, **Shift+O** the right, **N** extends the ribbon, **/** retracts it, and **V** toggles the message.
+**Holly**: Grow a wreath with leaves and red berries. **O** shakes the entire wreath. **Z** holds or resumes growth; **C** grows it again from the start. **[ / ]** retract and grow the ribbon. Wreath zoom changes the projected size without changing growth.
 
 ![Holly wreath, with a partly open variation in the corner](gallery/holly.jpg)
 
-**Bell**: Swing the bell; press **W** for a warm flash, **K** for a star flash, or **G** to switch between metal and glass. Choose a transition with **5** (fade), **6** (swipe), or **7** (radial). **T** cycles through them. **N** toggles the bell light and **L** toggles the surrounding glow.
+**Bell**: Give the bell one swing with **← / →**. The lighting cues sit together: **H** surrounding glow, **J** warm flash, **K** star flash, and **L** bell light. **G** switches between metal and glass. **5–7** select fade, swipe, or radial for the next pattern change; **T** cycles through them.
 
 ![Golden bell, with a glass variation in the corner](gallery/bell.jpg)
 

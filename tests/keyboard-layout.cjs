@@ -4,7 +4,7 @@ const ver='keymap',file=process.argv[2];
 if(!file)throw new Error('Pass the full file:// or https:// URL of the built app');;
 const os=require('node:os'), shotDir=process.env.CUE_SCREENSHOTS;
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'christmas-cue-test-'));
-const chrome=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-popup-blocking','--no-first-run','--no-default-browser-check','--window-size=1280,850','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,file],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+const chrome=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',...(process.env.CUE_NO_SANDBOX==='1'?['--no-sandbox']:[]),'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--disable-popup-blocking','--no-first-run','--no-default-browser-check','--window-size=1280,850','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,file],{windowsHide:true,stdio:['ignore','ignore','pipe']});
 chrome.stderr.on('data',()=>{}); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function wait(fn,msg,time=22000) {const t=Date.now();while(Date.now()-t<time){let result;try{result=await fn()}catch{}if(result)return result;await sleep(140);}throw Error(msg);}
 async function connect(url){const ws=new WebSocket(url);await new Promise((a,b)=>{ws.addEventListener('open',a,{once:true});ws.addEventListener('error',b,{once:true});});let id=0;const pending=new Map;ws.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.id&&pending.has(m.id)){const [a,b]=pending.get(m.id);pending.delete(m.id);m.error?b(Error(m.error.message)):a(m.result);}});const cmd=(method,params={})=>new Promise((a,b)=>{const n=++id;pending.set(n,[a,b]);ws.send(JSON.stringify({id:n,method,params}));});const evalx=async expression=>(await cmd('Runtime.evaluate',{expression,returnByValue:true})).result.value;
@@ -33,6 +33,8 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
    await op.click('[data-select-scene='+scene+']');
    await wait(()=>op.evalx('document.body.dataset.deckScene==="'+scene+'"&&document.querySelector("[data-select-scene='+scene+']").getAttribute("aria-pressed")==="true"&&!!document.querySelector("#playKeys button")'),scene+' ready');
  };
+ const isDetailsOpen=()=>op.evalx('!document.querySelector("#previewDetails").hidden');
+ const setDetails=async want=>{if(await isDetailsOpen()!==want)await op.click('#toggleControls');await wait(async()=>await isDetailsOpen()===want,'details visibility');assert.ok(await op.evalx('document.querySelector("#playKeys").getClientRects().length>0'));};
  const sceneDoc=s=>'frames.get('+JSON.stringify(s)+').contentDocument';
  const baseState=s=>'frames.get('+JSON.stringify(s)+').contentWindow.sceneBridge.quickState()';
  const probe=(s,ids)=>proj.evalx('(()=>{window.hits={}; for(const id of '+JSON.stringify(ids)+'){const n='+sceneDoc(s)+'.getElementById(id);if(n)n.addEventListener("click",()=>window.hits[id]=(window.hits[id]||0)+1)}return true})()');
@@ -41,22 +43,26 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  const label=(key)=>op.evalx('document.querySelector("#playKeys [data-map-key="+CSS.escape('+JSON.stringify(key)+')+"]").querySelector(".keyName,.name").textContent');
  const rackHints=()=>op.evalx('[...document.querySelectorAll("#rack kbd,#bellExtras kbd")].filter(n=>n.getClientRects().length&&n.textContent.trim()).length');
  await select('snow');
- assert.ok(await hasKeys(['1','8','Q','I','A','K','V'])); assert.equal(await label('V'),'Text on/off'); assert.equal(await rackHints(),0);
+ assert.ok(await hasKeys(['1','8','Q','I','A','K','V'])); assert.equal(await label('V'),'Text on/off'); assert.equal(await rackHints(),0);assert.equal(await isDetailsOpen(),false);
  const sw=await msg('snow');await op.key3('v');await wait(async()=>await msg('snow')!==sw,'snow text key');await clickKey('V');await wait(async()=>await msg('snow')===sw,'snow text click');
  await proj.key('8');await wait(async()=> (await proj.evalx(baseState('snow'))).motionMix===1,'snow projected window number bank');
  await op.key('1');await wait(async()=> (await proj.evalx(baseState('snow'))).motionMix===0,'snow operator number bank');
  const sizeSlider='[data-control="q:size"] input';
  const dimensions=await op.evalx('(()=>{const n=document.querySelector('+JSON.stringify(sizeSlider)+');return [+n.min,+n.max,+n.value]})()');
- assert.deepEqual(dimensions,[.03,1.2,.045]);
+ assert.deepEqual(dimensions,[.03,1.2,.5]);await setDetails(true);
  const snowEngine='frames.get("snow").contentWindow.christmasVJ.getSnow()';
- const preset=op.evalx('document.querySelector("[data-bank-value=size-7]").textContent');
+ const preset=op.evalx('document.querySelector("[data-bank-value=size-4]").textContent');
  assert.match(await preset,/1\.2/);
- await op.click('[data-bank-value=size-7]');
+ await op.click('[data-bank-value=size-4]');
+ await op.click('#performanceKeys');await op.click('[data-bank="1"]');
+ assert.ok(await hasKeys(['1','5']));assert.equal(await hasKeys(['6']),false);
+ await op.click('#performanceKeys');
+ await op.click("[data-select-scene=snow]");
  await wait(async()=>(await proj.evalx(baseState('snow'))).size===1.2,'snow maximum preset');
  await press(op,']','BracketRight',221);
  assert.equal((await proj.evalx(baseState('snow'))).size,1.2);
  await press(op,'[','BracketLeft',219);
- await wait(async()=>(await proj.evalx(baseState('snow'))).size===1.175,'snow size adjustment near maximum');
+ await wait(async()=>(await proj.evalx(baseState('snow'))).size===1.145,'snow size adjustment near maximum');
  await op.click(sizeSlider);
  await press(op,'Home','Home',36);
  await wait(async()=>(await proj.evalx(baseState('snow'))).size===.03,'snow minimum unchanged');
@@ -65,19 +71,24 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  const visual=await proj.evalx('(()=>{const n='+snowEngine+';n.reset();n.set({size:.3});for(let i=0;i<38;i++)n.step({delta:.09});n.render();const a=n.getState();n.set({size:1.2});n.render();const b=n.getState();const same=a.particles.every((q,i)=>q.screen.x===b.particles[i].screen.x&&q.screen.y===b.particles[i].screen.y);return {same,ratio:b.particles[0].screen.size/a.particles[0].screen.size,a:a.particles.length,b:b.particles.length,dimensions:b.textureVolume.dimensions,path:b.textureVolume.path};})()');
  assert.deepEqual(visual,{same:true,ratio:4,a:visual.a,b:visual.a,dimensions:[128,128,60],path:'texture2darray'});
  assert.ok(visual.a>0);
- const normalRatio=await proj.evalx('(()=>{const n='+snowEngine+';n.set({size:.17});const before=n.getState().particles[0].screen.size;n.set({size:.045});const after=n.getState().particles[0].screen.size;n.set({size:1.2});return after/before;})()');
- assert.ok(normalRatio>.26&&normalRatio<.32,'Default displayed size relative to previous: '+normalRatio);
+ const snowDoc=sceneDoc('snow');
+ assert.equal(await hasKeys(['↑']),false);assert.equal(await hasKeys(['↓']),false);
+ await setDetails(false);
+ await op.key3('k');
+ await wait(()=>op.evalx('document.querySelector("[data-size-kind=text] output").value==="300"'),'Snow XL size');
+ await op.key3('a');
+ await wait(()=>op.evalx('document.querySelector("[data-size-kind=text] output").value==="0"'),'Snow A: no text');
  await proj.shot('snow-max-output');
  await op.shot('snow');
  await select('holly');
- assert.ok(await hasKeys(['1','8','Q','I','A','K','O','N','/','V','B','C','Z']));assert.equal(await label('O'),'Shake left');assert.equal(await rackHints(),0);
+ assert.ok(await hasKeys(['1','8','Q','I','A','K','O','[',']','V','B','C','Z']));assert.equal(await label('O'),'Shake wreath');assert.equal(await rackHints(),0);
  const hollyLight='findHollySource(frames.get("holly").contentWindow).lightingReport()';
  await wait(async()=>{const x=await proj.evalx(hollyLight);return x?.mode==='room'&&x.color==='#ffe8c7'&&x.enabled;},'night room light initial state');
  await op.key3('i');
  await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#79b5ff';},'cool color keeps room mode');
  await press(op,'Q','KeyQ',81,8);
  await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#9b78f3'&&x.secondaryColor==='#b9c4ec';},'violet light from several directions');
- await op.click('[data-control=roomPink]');
+ await setDetails(true);await op.click('[data-control=roomPink]');
  await wait(async()=>{const x=await proj.evalx(hollyLight);return x.mode==='room'&&x.color==='#ff87c8'&&x.secondaryColor==='#c8c1e3';},'pink light from several directions');
  await op.click('[data-control=sideLeft]');
  await wait(async()=>(await proj.evalx(hollyLight)).mode==='directional','intentional directional side light');
@@ -95,11 +106,11 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  await op.key('8');
  await wait(async()=>await ribbon()>.8,'open wreath and ribbon for the live cue');
  const extendedRibbon=await ribbon();
- await press(op,'/','Slash',191);
- await wait(async()=>await ribbon()<extendedRibbon-.06,'Retract ribbon /');
+ await press(op,'[','BracketLeft',219);
+ await wait(async()=>await ribbon()<extendedRibbon-.06,'Retract ribbon [');
  await sleep(650);
  const retractedRibbon=await ribbon();
- await op.key3('n');await wait(async()=>await ribbon()>retractedRibbon+.06,'Grow ribbon N');
+ await press(op,']','BracketRight',221);await wait(async()=>await ribbon()>retractedRibbon+.06,'Grow ribbon ]');
  const hollyDoc=sceneDoc('holly');
  await proj.evalx('(()=>{const d='+hollyDoc+', w=d.defaultView, c=d.querySelector("#messageLayer"),ctx=c.getContext("2d"),f=ctx.fillText; w.lastTextWidth=0;ctx.fillText=function(s,...args){w.lastTextWidth=Math.max(w.lastTextWidth,this.measureText(s).width/c.width);return f.call(this,s,...args)}; const api=w.christmasVJ;api.getHolly().progress({growth:1,ribbon:.55,automatic:false});api.setMessage("Merry Christmas");api.redraw();return true;})()');
  const textRange='[data-control="fontSize"] input';
@@ -123,65 +134,67 @@ key:async(k,shift=false)=>{await cmd('Page.bringToFront');let code={x:'KeyX',a:'
  await op.keyPage('PageDown');
  await wait(async()=>await figure()===2.15,'PgDn adjusts the same zoom');
  assert.equal(await op.evalx('document.querySelector("#hollyZoom").value'),'215');
- await proj.shot('holly-large-output');
+ await setDetails(false);await proj.shot('holly-large-output');
  await op.shot('holly');
- // Exercise the two operator cues while probing actual drawn branch geometry.
+ // Verify geometry rather than treating an operator key highlight as proof.
  await op.click('[data-action=play]');await wait(()=>op.evalx('document.body.dataset.state==="paused"'),'holly paused for geometry check');
  const host='findHollySource(frames.get("holly").contentWindow)';
  await proj.evalx('(()=>{const h='+host+';h.control({growth:1,ribbon:.6,automatic:false});h.step(3.2);h.paint();return true;})()');
  await op.key3('o');
- const sample=(sign)=>proj.evalx('('+swayProbe.toString()+')('+sign+')');
- function swayProbe(sign){
-  const h=findHollySource(frames.get('holly').contentWindow),base=h.swayGeometry(),center=base.centerX;
-  const events=base.events.map(v=>v.side);
-  let maxNear=0,maxFar=0,peakPositive=0,peakNegative=0,maxLengthChange=0,maxJoin=0,maxRoot=0,nearBerry=0,farBerry=0;
-  for(let k=0;k<19;k++){
-   h.step(.06);h.paint();const next=h.swayGeometry(),scale=next.scale;
-   for(let i=0;i<base.berries.length;i++){
-    const a=base.berries[i],b=next.berries[i];if(!b)continue;
-    const shift=Math.hypot(a.anchor[0]-b.anchor[0],a.anchor[1]-b.anchor[1])/scale;
-    const side=sign*(a.anchor[0]-center)/scale;
-    if(side>.3)nearBerry=Math.max(nearBerry,shift);
-    if(side<-.4)farBerry=Math.max(farBerry,shift);
-   }
+ const geo=await proj.evalx('('+swayProbe.toString()+')()');
+ function swayProbe(){
+  const h=findHollySource(frames.get('holly').contentWindow),base=h.swayGeometry();
+  let left=0,right=0,positive=0,negative=0,maxRoot=0,maxJoin=0,maxRelativeLength=0;
+  for(let k=0;k<15;k++){
+   h.step(.065);h.paint();const next=h.swayGeometry(),scale=next.scale;
    for(let i=0;i<next.branches.length;i++){
-    const a=base.branches[i],b=next.branches[i],dx=(b.tip[0]-a.tip[0])/scale,dy=(b.tip[1]-a.tip[1])/scale;
-    if(i===0){maxRoot=Math.max(maxRoot,Math.hypot(b.root[0]-a.root[0],b.root[1]-a.root[1])/scale);continue;}
+    const a=base.branches[i],b=next.branches[i],dx=(b.tip[0]-a.tip[0])/scale;
+    if(!i){maxRoot=Math.max(maxRoot,Math.hypot(b.root[0]-a.root[0],b.root[1]-a.root[1])/scale);continue;}
     if(a.g<.96)continue;
+    const x=(a.root[0]-base.centerX)/scale;
+    if(x<-.25)left=Math.max(left,Math.abs(dx));if(x>.25)right=Math.max(right,Math.abs(dx));
+    positive=Math.max(positive,dx);negative=Math.min(negative,dx);
     maxJoin=Math.max(maxJoin,b.joinError/scale);
-    maxLengthChange=Math.max(maxLengthChange,Math.abs(b.length/a.length-1));
-    if(sign*(a.root[0]-center)>.25*scale){maxNear=Math.max(maxNear,Math.hypot(dx,dy));peakPositive=Math.max(peakPositive,dx);peakNegative=Math.min(peakNegative,dx);}
-    if(sign*(a.root[0]-center)<-.4*scale)maxFar=Math.max(maxFar,Math.hypot(dx,dy));
+    if(a.length>0)maxRelativeLength=Math.max(maxRelativeLength,Math.abs(b.length/a.length-1));
    }
   }
   h.step(3.2);h.paint();
-  return {events,maxNear,maxFar,peakPositive,peakNegative,maxLengthChange,maxJoin,maxRoot,nearBerry,farBerry,remaining:h.swayGeometry().events.length};
+  return {whole:base.events.some(e=>e.whole),left,right,positive,negative,maxRoot,maxJoin,maxRelativeLength,remaining:h.swayGeometry().events.length};
  }
- for(const sign of [-1,1]){
-  if(sign===1)await press(op,'O','KeyO',79,8);
-  const geo=await sample(sign);
-  console.log('Holly branch geometry',sign,JSON.stringify(geo));
-  assert.deepEqual(geo.events,[sign]);assert.equal(geo.remaining,0);
-  assert.ok(geo.maxNear>.065&&geo.maxFar<geo.maxNear*.25,JSON.stringify(geo));
-  assert.ok(geo.peakPositive>.02&&geo.peakNegative<-.02,JSON.stringify(geo));
-  assert.ok(geo.maxRoot<.000001&&geo.maxJoin<.00001&&geo.maxLengthChange<.00001,JSON.stringify(geo));
-  assert.ok(geo.nearBerry>.004&&geo.farBerry<.002,JSON.stringify(geo));
- }
+ console.log('Whole wreath motion',geo);
+ assert.ok(geo.whole&&geo.left>.04&&geo.right>.04&&geo.positive>.02&&geo.negative<-.02,JSON.stringify(geo));
+ assert.ok(geo.maxRoot<1e-6&&geo.maxJoin<1e-5&&geo.maxRelativeLength<1e-5&&geo.remaining===0,JSON.stringify(geo));
+ await op.key3('c');
+ await op.key3('z');await wait(async()=>await label('Z')==='Resume growth','growth hold');
+ await clickKey('Z');await wait(async()=>await label('Z')==='Hold growth','growth resume');
  await select('bell');
- assert.ok(await hasKeys(['1','2','3','4','5','6','7','T','W','K','G','L','N','A','D','←','→']));
+ assert.ok(await hasKeys(['1','2','3','4','5','6','7','T','H','J','K','L','G','←','→']));
  assert.equal(await rackHints(),0);
  for(const [k,i] of [['5',0],['6',1],['7',2]]){await clickKey(k);await wait(async()=>(await proj.evalx(baseState('bell'))).transitionIndex===i,'transition '+k);}
  await op.key3('t');await wait(async()=>(await proj.evalx(baseState('bell'))).transitionIndex===0,'T transition');
- const before=await proj.evalx(baseState('bell'));await op.key3('l');await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled!==before.glowEnabled,'L glow');
- await clickKey('L');await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled===before.glowEnabled,'L glow click');
- await clickKey('N');await wait(async()=>((await proj.evalx(baseState('bell'))).power>0)!==(before.power>0),'N bell light click');
+ for(const k of ['W','N','A','D'])assert.equal(await hasKeys([k]),false);
+ assert.equal(await isDetailsOpen(),false);
+ await clickKey('G');await wait(async()=>(await proj.evalx(baseState('bell'))).glassEnabled&&await op.evalx('document.querySelector("#previewReadouts").innerText.includes("Glass")'),'glass is reflected in the readout');
+
+ const pressed=k=>op.evalx('document.querySelector("#playKeys [data-map-key="+CSS.escape('+JSON.stringify(k)+')+"]").getAttribute("aria-pressed")==="true"');
+ const before=await proj.evalx(baseState('bell'));
+ await wait(async()=>await pressed('H')===before.glowEnabled&&await pressed('L')===(before.power>0),'independent H and L indicators');
+ // Exercise the projection-origin replay path used just after a pending scene loads.
+ await proj.evalx('(()=>{requested="bell"; stageSceneInput(new KeyboardEvent("keydown",{key:"h",code:"KeyH"}));requested=null;playPendingInput();return true;})()');
+ await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled!==before.glowEnabled,'queued H uses the new mapping');
+ await op.key3('h');await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled===before.glowEnabled,'restore H');
+ await op.key3('h');await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled!==before.glowEnabled,'H glow');
+ await clickKey('H');await wait(async()=>(await proj.evalx(baseState('bell'))).glowEnabled===before.glowEnabled,'H glow click');
+ await clickKey('L');await wait(async()=>((await proj.evalx(baseState('bell'))).power>0)!==(before.power>0),'L bell light click');
  const cut='frames.get("bell").contentWindow.sceneBridge.state().cutaway',c=await proj.evalx(cut);
  assert.equal(await hasKeys(['C']),false);
  await op.key3('c');await proj.key3('c');assert.equal(await proj.evalx(cut),c);
- await op.click('#bellExtras [data-control=cut]');await wait(async()=>await proj.evalx(cut)!==c,'advanced cut button still clicks');
+ await setDetails(true);await op.click('#bellExtras [data-control=cut]');await wait(async()=>await proj.evalx(cut)!==c,'advanced cut button still clicks');
  await op.evalx('scrollTo(0,0)'); await op.shot('bell');
  const geometry=await op.evalx('(()=>{const k=document.querySelector("#playKeys"),b=k.getBoundingClientRect(),m=document.querySelector("#bellExtras").getBoundingClientRect();return {viewport:innerWidth,keys:b.width,bottom:b.bottom,settingsTop:m.top,overflows:[...k.querySelectorAll("button")].filter(n=>n.scrollHeight>n.clientHeight+2).map(n=>n.dataset.mapKey)};})()');
  assert.ok(geometry.bottom<=geometry.settingsTop); assert.deepEqual(geometry.overflows,[]);
  await op.key('Escape');await wait(()=>proj.evalx('document.querySelector("#black").hidden===false'),'blackout');
+ await setDetails(false);
+ await proj.cmd('Page.close');await wait(()=>op.evalx('!!document.querySelector("#reloadOperator")'),'closed output is reported');
  console.log('PASS: bilingual upper cue labels, all scenes, projection/console keys, mouse-only adjustments and blackout',JSON.stringify(geometry));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{chrome.kill();setTimeout(()=>process.exit(process.exitCode||0),200)});
