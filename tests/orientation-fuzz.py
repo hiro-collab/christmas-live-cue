@@ -24,7 +24,7 @@ def run(browser, url, seed, steps):
     rng = random.Random(seed)
     lang = "ja" if seed % 2 else "en"
     trace = []
-    counts = {"lockedInputs":0, "unlockedFlips":0, "reopens":0, "blackouts":0}
+    counts = {"liveFlips":0, "pausedFlips":0, "darkFlips":0, "reopens":0, "blackouts":0}
     with browser.new_context(locale="ja-JP" if lang=="ja" else "en-US",
                              viewport={"width":1100,"height":660}) as context:
         a = context.new_page()
@@ -48,7 +48,7 @@ def run(browser, url, seed, steps):
             assert o.locator("iframe.active").evaluate("(f)=>getComputedStyle(f).transform") == MATRICES[mode]
             black = phase in ("ready", "blackout")
             assert o.locator("#black").evaluate("(e)=>!e.hidden") == black
-            assert flip.is_enabled() == black
+            assert flip.is_enabled()
             assert a.locator("body").evaluate("(e)=>getComputedStyle(e).transform") == "none"
 
         def press(page, key):
@@ -58,11 +58,9 @@ def run(browser, url, seed, steps):
         def step(action):
             nonlocal o, mode, phase, scene
             trace.append([action, mode, phase, scene])
-            black = phase in ("ready", "blackout")
             if action in ("flip-operator", "flip-output", "hold-zero", "flip-click"):
                 if action == "flip-click":
-                    if black:
-                        flip.click(timeout=12000)
+                    flip.click(timeout=12000)
                 elif action == "hold-zero":
                     a.bring_to_front()
                     for _ in range(5):
@@ -70,11 +68,8 @@ def run(browser, url, seed, steps):
                     a.keyboard.up("0")
                 else:
                     press(a if action=="flip-operator" else o, "0")
-                if black:
-                    mode = (mode+1)%4
-                    counts["unlockedFlips"] += 1
-                else:
-                    counts["lockedInputs"] += 1
+                mode = (mode+1)%4
+                counts[{"live":"liveFlips","paused":"pausedFlips"}.get(phase,"darkFlips")] += 1
             elif action == "f2":
                 press(rng.choice([a,o]), "F2")
             elif action == "modified-zero":
@@ -104,8 +99,8 @@ def run(browser, url, seed, steps):
 
         try:
             verify()
-            # Guaranteed checks in addition to randomized order: startup, two locked phases, and reopen.
-            for action in ("flip-operator","play","hold-zero","play","flip-output",
+            # Guaranteed checks in addition to randomized order: startup, live and paused output, and reopen.
+            for action in ("flip-operator","play","hold-zero","flip-click","flip-output","play","flip-output",
                            "blackout","flip-click","reopen","play","blackout"):
                 step(action)
             pool = ["flip-operator","flip-output","flip-click","hold-zero","f2","modified-zero",

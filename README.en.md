@@ -17,7 +17,7 @@ Switch **English** / **日本語** on the opening screen or at the top of the co
 
 Press a key or click it on the keyboard diagram. Current settings are shown above the diagram. Text size and wreath zoom are available without opening **Details** (**P**).
 
-Before starting or while the output is black, press **0** on the number row in either window, or click **0** on the keyboard diagram, to cycle the projection: normal → left/right → up/down → both axes. The orientation is locked while an image is visible, even when paused. Text and effects flip together; the controls stay upright.
+If the image appears reversed, see [how to adjust it during projection](#use-a-projector).
 
 ![Keyboard-first control panel with Details closed](gallery/operator.jpg)
 
@@ -43,9 +43,10 @@ Check the version on the opening screen, at the top of the control panel, or in 
 
 ## Use a projector
 
-1. In Windows, press **Win+P** and choose **Extend**.
+1. Connect the projector to your PC. In Windows, press **Win+P** and choose **Extend**.
 2. On the app’s opening screen, check **Start with a black screen (for live shows)**, then click **Open projection window**.
 3. Move just the projection window to the projector display. Double-click the output or press **F** in that window for full screen (**Shift+F** in Snow or Holly with 3 key rows on). Keep the controls on your PC display.
+4. In the control window, pick a scene and click **Start projection**. Check the image from the audience side. If it is mirrored or upside down, tap **0** on the number row, or click **0** on the keyboard diagram, while the image is showing. Each press cycles through normal → left/right → up/down → both axes. Stop when the text reads correctly. Only the projected image flips; the controls stay upright.
 
 ## For creators
 
