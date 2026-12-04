@@ -1,9 +1,11 @@
 # Christmas Live Cue
 
-[日本語の説明](README.md) · **[Open on a PC (English / 日本語)](https://hiro-collab.github.io/christmas-live-cue/)**
+[日本語の説明](README.md)
 
-Put snowflakes, a growing holly wreath, or a swinging bell on a wall and control the scene live from your PC. You can also try it without a projector. Use Google Chrome on your PC. The current build was tested in Chromium; it has not been rechecked on a physical projector.
+Put snowflakes, a growing holly wreath, or a swinging bell on a wall and control the scene live from your PC. You can also try it without a projector. The current build was tested in Chromium; it has not been rechecked on a physical projector.
 
+- **Use it online (no download):** [Open the web app](https://hiro-collab.github.io/christmas-live-cue/) in Google Chrome on your PC. This option needs an internet connection.
+- **Use it offline:** Download and extract the Windows ZIP in advance. You’ll be able to run the app without an internet connection. [See the offline setup steps](#use-it-offline).
 
 ## Start in your browser
 
@@ -51,8 +53,10 @@ Check the version on the opening screen, at the top of the control panel, or in 
 
 ## Support
 
-You are welcome to make your own modifications. I don’t accept individual feature or modification requests or provide help with operating the app.
+I don’t accept individual feature or modification requests or provide help with operating the app.
 
 ## Credits and license
 
-Created by **mamo**. The original code, documentation, and snowflake artwork are [MIT licensed](LICENSE). See [RIGHTS.md](RIGHTS.md) for third-party materials and exceptions.
+**Make it your own.** You can change the text or colors in the control panel without editing any code. To change the effects themselves, you can edit the files in the extracted ZIP or the source on GitHub.
+
+Created by **mamo**. The original code, documentation, and snowflake artwork are [MIT licensed](LICENSE). If you redistribute the code or a substantial portion of it, keep the copyright notice and the full license text. No on-screen credit is required when projecting. See [RIGHTS.md](RIGHTS.md) for third-party materials and exceptions.
